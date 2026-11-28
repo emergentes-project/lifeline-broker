@@ -2,8 +2,9 @@ services:
   artemis:
     image: apache/activemq-artemis:2.40.0
     container_name: lifeline-broker
+    restart: unless-stopped
     ports:
-      - "8161:8161"
+      - "127.0.0.1:8161:8161"
       - "61616:61616"
     environment:
       ARTEMIS_USER: admin

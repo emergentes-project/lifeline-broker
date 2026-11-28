@@ -52,6 +52,7 @@ def configure(xml_path, env_path):
     if len(cores) != 1:
         raise ValueError("Artemis core configuration was not found")
     core = cores[0]
+    text(child(core, "persistence-enabled"), "true")
     acceptor = named(child(core, "acceptors"), "acceptor", "name", "lifeline-tls")
     text(acceptor, (
         "tcp://0.0.0.0:61617?protocols=CORE;sslEnabled=true;keyStoreType=PKCS12;"
@@ -66,11 +67,16 @@ def configure(xml_path, env_path):
         "redelivery-delay-multiplier": "2",
         "max-redelivery-delay": "60000",
         "max-delivery-attempts": "5",
+        "auto-delete-queues": "false",
+        "auto-delete-addresses": "false",
     }.items():
         text(child(policy, key), value)
     for queue_name in ("lifeline.case.jobs", "lifeline.case.jobs.dlq"):
         address = named(child(core, "addresses"), "address", "name", queue_name)
-        named(child(address, "anycast"), "queue", "name", queue_name)
+        queue = named(child(address, "anycast"), "queue", "name", queue_name)
+        if queue.hasAttribute("durable"):
+            queue.removeAttribute("durable")
+        text(child(queue, "durable"), "true")
     backup = xml_path.with_suffix(".xml.before-azure")
     if not backup.exists():
         shutil.copy2(xml_path, backup)

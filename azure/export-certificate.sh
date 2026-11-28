@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd /opt/lifeline-broker
+cd "${BROKER_HOME:-/opt/lifeline-broker}"
 set -a
 source .env
 set +a
